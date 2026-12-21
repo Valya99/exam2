@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LeadPredictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="left">
+      <header class="logo">
+        <span class="logo-icon">
+          <svg viewBox="0 0 30 31" width="30" height="31" aria-hidden="true">
+            <rect width="30" height="31" rx="7" fill="#c4ccd7"/>
+            <path d="M5.5 7.5h19a1.2 1.2 0 0 1 .9 2l-7.2 8.2v6.1a1.2 1.2 0 0 1-.7 1.1l-3.6 1.7a1.2 1.2 0 0 1-1.7-1.1v-7.8l-7.5-8.2a1.2 1.2 0 0 1 .8-2z" fill="#161e2e"/>
+          </svg>
+        </span>
+        <span class="logo-text"><span class="lead">Lead</span><span class="predictor">Predictor</span></span>
+      </header>
+
+      <section class="panel sidebar">
+        <div class="field">
+          <label for="language" data-i18n="language">Language</label>
+          <div class="select-wrap">
+            <span class="flag" id="flag"></span>
+            <select id="language" class="control select">
+              <option value="en">English</option>
+              <option value="bg">Български</option>
+            </select>
+            <svg class="chevrons" viewBox="0 0 10 14" width="10" height="14" aria-hidden="true">
+              <path d="M1.5 5 5 1.7 8.5 5M1.5 9 5 12.3 8.5 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="currency" data-i18n="currency">Currency</label>
+          <div class="select-wrap">
+            <select id="currency" class="control select no-flag">
+              <option value="USD">$ US Dollar</option>
+              <option value="EUR">€ Euro</option>
+              <option value="GBP">£ British Pound</option>
+              <option value="BGN">лв Bulgarian Lev</option>
+            </select>
+            <svg class="chevrons" viewBox="0 0 10 14" width="10" height="14" aria-hidden="true">
+              <path d="M1.5 5 5 1.7 8.5 5M1.5 9 5 12.3 8.5 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="field date">
+          <label for="start" data-i18n="start">Campaign Start</label>
+          <div class="date-wrap">
+            <span class="date-text" id="startText"></span>
+            <svg class="cal" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true">
+              <path d="M3.5 1v2M10.5 1v2M1.5 5h11M2.5 2.5h9a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="3.4" y="6.6" width="7.2" height="4.4" fill="currentColor"/>
+            </svg>
+            <input type="date" id="start" class="date-input" value="2026-05-08">
+          </div>
+        </div>
+
+        <div class="field date">
+          <label for="end" data-i18n="end">Campaign End</label>
+          <div class="date-wrap">
+            <span class="date-text" id="endText"></span>
+            <svg class="cal" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true">
+              <path d="M3.5 1v2M10.5 1v2M1.5 5h11M2.5 2.5h9a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="3.4" y="6.6" width="7.2" height="4.4" fill="currentColor"/>
+            </svg>
+            <input type="date" id="end" class="date-input" value="2026-11-04">
+          </div>
+        </div>
+
+        <div class="field money">
+          <label for="revenue" data-i18n="revenue">Total Revenue</label>
+          <div class="money-wrap">
+            <span class="symbol" data-currency-symbol>$</span>
+            <input type="number" id="revenue" class="control money-input" min="0" step="any" value="10000">
+          </div>
+        </div>
+
+        <div class="field money last">
+          <label for="aov" data-i18n="aov">Avg. Order Value</label>
+          <div class="money-wrap">
+            <span class="symbol" data-currency-symbol>$</span>
+            <input type="number" id="aov" class="control money-input" min="0" step="any" value="1000">
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <main class="right">
+      <section class="panel overview">
+        <div class="chart" id="chart">
+          <svg id="chartSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="tooltip" id="tooltip" hidden></div>
+        </div>
+
+        <div class="stats">
+          <article class="stat prospects">
+            <header>
+              <span class="stat-icon">
+                <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5.5 7.5a1 1 0 0 1 1-1h3.2l1.5 1.7h5.8a1 1 0 0 1 1 1v.8h-12.5z" fill="#fff" opacity=".7"/><path d="M5.3 10.3h13.6a.6.6 0 0 1 .6.8l-1.3 6.2a1 1 0 0 1-1 .8H7a1 1 0 0 1-1-.8l-1.3-6.2a.6.6 0 0 1 .6-.8z" fill="#fff"/></svg>
+              </span>
+              <span class="stat-title" data-i18n="prospects">Prospects</span>
+              <span class="stat-pct" id="prospectsPct">100%</span>
+            </header>
+            <div class="stat-value" id="prospectsVal">125</div>
+            <div class="bar"><span id="prospectsBar"></span></div>
+          </article>
+
+          <article class="stat leads">
+            <header>
+              <span class="stat-icon">
+                <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="9.2" r="2.9" fill="#fff"/><path d="M6.8 17.8c0-2.9 2.3-4.4 5.2-4.4s5.2 1.5 5.2 4.4v.4H6.8z" fill="#fff"/></svg>
+              </span>
+              <span class="stat-title" data-i18n="leads">Leads</span>
+              <span class="stat-pct" id="leadsPct">20%</span>
+            </header>
+            <div class="stat-value" id="leadsVal">25</div>
+            <div class="bar"><span id="leadsBar"></span></div>
+          </article>
+
+          <article class="stat customers">
+            <header>
+              <span class="stat-icon">
+                <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 6.5h8v3.6a4 4 0 0 1-8 0z" fill="#fff"/><path d="M8 7.5H5.8c0 2 .9 3.4 2.5 3.8M16 7.5h2.2c0 2-.9 3.4-2.5 3.8" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/><path d="M11.1 13.8h1.8V16h-1.8z" fill="#fff"/><path d="M9 16.2h6v1.6H9z" fill="#fff"/></svg>
+              </span>
+              <span class="stat-title" data-i18n="customers">Customers</span>
+              <span class="stat-pct" id="customersPct">8%</span>
+            </header>
+            <div class="stat-value" id="customersVal">10</div>
+            <div class="bar"><span id="customersBar"></span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel sliders">
+        <div class="slider-block">
+          <div class="slider-label" data-i18n="leadRate">Lead Response Rate</div>
+          <div class="slider" id="leadSlider" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40">
+            <div class="track"><div class="fill"></div></div>
+            <div class="thumb"></div>
+          </div>
+          <div class="slider-value" id="leadValue">40.00%</div>
+        </div>
+        <div class="slider-block">
+          <div class="slider-label" data-i18n="prospectRate">Prospect Response Rate</div>
+          <div class="slider" id="prospectSlider" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20">
+            <div class="track"><div class="fill"></div></div>
+            <div class="thumb"></div>
+          </div>
+          <div class="slider-value" id="prospectValue">20.00%</div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
