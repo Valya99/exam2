@@ -88,10 +88,10 @@
     return { customers, leads, prospects, months: monthCount() };
   }
 
-  function niceStep(max) {
+  function niceStep(max, maxTicks) {
     for (const base of [1, 10, 100, 1000, 10000, 100000, 1000000, 10000000]) {
       for (const m of [1, 2, 5]) {
-        if (max / (m * base) <= 7) return m * base;
+        if (max / (m * base) <= maxTicks) return m * base;
       }
     }
     return max;
@@ -125,7 +125,7 @@
 
     const grid = svg('g', { class: 'grid' });
     const axis = svg('g', { class: 'axis' });
-    const step = niceStep(max);
+    const step = niceStep(max, Math.max(2, Math.floor(plotW / 62)));
     for (let v = 0; v <= max + 1e-9; v += step) {
       const x = G.x0 + v * sx;
       grid.appendChild(svg('line', { x1: x, x2: x, y1: G.gridTop, y2: G.axisY }));
@@ -144,8 +144,10 @@
       group.appendChild(svg('rect', { class: 'bar-p', x: G.x0, y: top, width: prospects * f * sx, height: G.barH }));
       group.appendChild(svg('rect', { class: 'bar-l', x: G.x0, y: top + 3.5, width: leads * f * sx, height: G.barH - 7 }));
       group.appendChild(svg('rect', { class: 'bar-c', x: G.x0, y: top + 6.75, width: customers * f * sx, height: G.barH - 13.5 }));
-      group.addEventListener('mousemove', (e) => showTooltip(e, i, mid, f));
-      group.addEventListener('mouseleave', hideTooltip);
+      const show = (e) => showTooltip(e, i, mid, f);
+      group.addEventListener('pointerdown', show);
+      group.addEventListener('pointermove', show);
+      group.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') hideTooltip(); });
       bars.appendChild(group);
       ticks.appendChild(svg('line', { x1: G.x0 - 5, x2: G.x0, y1: mid, y2: mid }));
       ticks.appendChild(svg('text', { x: G.x0 - 7, y: mid, 'text-anchor': 'end', 'dominant-baseline': 'middle' }, i + 1));
@@ -177,7 +179,8 @@
   }
 
   function placeTooltip(x, midY) {
-    el.tooltip.style.left = `${x + 3}px`;
+    const left = Math.max(0, Math.min(x + 3, el.chart.clientWidth - el.tooltip.offsetWidth));
+    el.tooltip.style.left = `${left}px`;
     el.tooltip.style.top = `${midY - el.tooltip.offsetHeight / 2}px`;
   }
 
@@ -260,7 +263,7 @@
     input.addEventListener('click', () => { try { input.showPicker(); } catch (_) { /* not supported */ } });
   });
   [el.revenue, el.aov].forEach((input) => input.addEventListener('input', render));
-  window.addEventListener('resize', () => { if (model) renderChart(); });
+  new ResizeObserver(() => { if (model) renderChart(); }).observe(el.chart);
 
   applyLanguage();
   applyCurrency();
